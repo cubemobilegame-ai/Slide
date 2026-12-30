@@ -1,0 +1,25 @@
+name: iOS – karta w App Store
+# Odczyt albo wyslanie opisow i zrzutow do App Store Connect. Nie wysyla gry do recenzji.
+on:
+  workflow_dispatch:
+    inputs:
+      skrypt:
+        description: 'sprawdz albo wyslij'
+        default: 'sprawdz'
+permissions:
+  contents: read
+jobs:
+  sklep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      SKRYPT: ${{ inputs.skrypt }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          for v in ASC_ISSUER_ID ASC_KEY_ID ASC_KEY_P8; do [ -z "${!v}" ] && { echo "::error::Brak sekretu $v"; exit 1; }; done
+          export ASC_KEY_FILE=$RUNNER_TEMP/k.p8; printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_FILE"
+          case "$SKRYPT" in sprawdz|wyslij) python3 -u "ios-narzedzia/$SKRYPT.py";; *) echo zly; exit 1;; esac
