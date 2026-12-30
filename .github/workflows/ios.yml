@@ -45,7 +45,7 @@ jobs:
         run: |
           python3 ios-narzedzia/asc.py "$KEY" | tee asc.txt
           echo "BUNDLE_ID=com.cubemobilegames.slide" >> $GITHUB_ENV
-          grep -q "APLIKACJA=TAK" asc.txt || { echo "::error::Nie ma jeszcze aplikacji w App Store Connect. Wejdz: Aplikacje -> + -> Nowa aplikacja, iOS, nazwa Prawie!, identyfikator pakietu com.cubemobilegames.slide. Potem uruchom budowe jeszcze raz."; exit 1; }
+          grep -q "APLIKACJA=TAK" asc.txt || { echo "::error::Nie ma jeszcze aplikacji w App Store Connect. Wejdz: Aplikacje -> + -> Nowa aplikacja, iOS, nazwa Slide & Fluff, identyfikator pakietu com.cubemobilegames.slide. Potem uruchom budowe jeszcze raz."; exit 1; }
 
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }

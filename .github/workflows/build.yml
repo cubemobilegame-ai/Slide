@@ -109,9 +109,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=wersja-${{ github.run_number }}
-          NOTE="Prawie! – budowa nr ${{ github.run_number }}. Plik .apk instalujesz na telefonie, plik .aab wgrywasz do Play Console."
+          NOTE="Slide & Fluff – budowa nr ${{ github.run_number }}. Plik .apk instalujesz na telefonie, plik .aab wgrywasz do Play Console."
           if [ ! -f wynik/*.aab ]; then NOTE="$NOTE Brak .aab – dodaj sekrety podpisu (Settings → Secrets and variables → Actions)."; fi
-          gh release create "$TAG" wynik/* tool/test_emulator.sh --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Prawie! – wersja ${{ github.run_number }}" --notes "$NOTE"
+          gh release create "$TAG" wynik/* tool/test_emulator.sh --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Slide & Fluff – wersja ${{ github.run_number }}" --notes "$NOTE"
 
   test:
     name: Test na wirtualnym telefonie

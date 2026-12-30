@@ -1,4 +1,4 @@
-"""Dostosowuje wygenerowany folder ios/ do gry Prawie! (uruchamiane przez GitHub Actions po `flutter create`).
+"""Dostosowuje wygenerowany folder ios/ do gry Slide & Fluff (uruchamiane przez GitHub Actions po `flutter create`).
 Ustawia: AdMob (iOS), pion, pełny ekran bez paska stanu, nazwę, języki, ATT, SKAdNetwork, szyfrowanie, iOS 13+."""
 import json, pathlib, plistlib, re, sys
 
@@ -20,10 +20,10 @@ tl55sbb4fm c3frkrj4fj e5fvkxwrpn 8c4e2ghe7u 3rd42ekr43 97r2b46745 3qcr597p9d""".
 plist_path = ios / "Runner" / "Info.plist"
 d = plistlib.loads(plist_path.read_bytes())
 d.update({
-    "CFBundleDisplayName": "Almost!",
-    "CFBundleName": "Almost!",
+    "CFBundleDisplayName": "Slide & Fluff",
+    "CFBundleName": "Slide & Fluff",
     "CFBundleDevelopmentRegion": "en",
-    "CFBundleLocalizations": ["en", "pl"],
+    "CFBundleLocalizations": ["en", "pl", "de", "es", "fr", "it", "ru", "ja", "ko", "pt-BR", "zh-Hans"],
     "GADApplicationIdentifier": app_id,
     "SKAdNetworkItems": [{"SKAdNetworkIdentifier": k + ".skadnetwork"} for k in SKAN],
     "NSUserTrackingUsageDescription": "Your data will be used to show you more relevant ads and keep the game free.",
@@ -39,11 +39,20 @@ plist_path.write_bytes(plistlib.dumps(d))
 
 # polskie tłumaczenie pytania ATT i nazwy
 for lang, text in [("en", "Your data will be used to show you more relevant ads and keep the game free."),
-                   ("pl", "Dane posłużą do wyświetlania lepiej dopasowanych reklam, dzięki którym gra pozostaje darmowa.")]:
+                   ("pl", "Dane posłużą do wyświetlania lepiej dopasowanych reklam, dzięki którym gra pozostaje darmowa."),
+                   ("de", "Mit deinen Daten zeigen wir passendere Werbung und halten das Spiel kostenlos."),
+                   ("es", "Usaremos tus datos para mostrarte anuncios más relevantes y mantener el juego gratis."),
+                   ("fr", "Tes données servent à afficher des pubs plus pertinentes et à garder le jeu gratuit."),
+                   ("it", "I tuoi dati servono a mostrarti annunci più pertinenti e a mantenere il gioco gratuito."),
+                   ("ru", "Данные помогут показывать более подходящую рекламу и сохранить игру бесплатной."),
+                   ("ja", "より関連性の高い広告を表示し、ゲームを無料で提供するためにデータを使用します。"),
+                   ("ko", "더 관련성 높은 광고를 보여주고 게임을 무료로 유지하기 위해 데이터를 사용합니다."),
+                   ("pt-BR", "Seus dados serão usados para mostrar anúncios mais relevantes e manter o jogo gratuito."),
+                   ("zh-Hans", "您的数据将用于展示更相关的广告，让游戏保持免费。")]:
     lp = ios / "Runner" / f"{lang}.lproj"
     lp.mkdir(exist_ok=True)
     (lp / "InfoPlist.strings").write_text(
-        f'"NSUserTrackingUsageDescription" = "{text}";\n"CFBundleDisplayName" = "{'Prawie!' if lang == 'pl' else 'Almost!'}";\n', encoding="utf-8")
+        f'"NSUserTrackingUsageDescription" = "{text}";\n"CFBundleDisplayName" = "Slide & Fluff";\n', encoding="utf-8")
 
 # minimalny iOS 13 (wymóg Google Mobile Ads) w Podfile
 pod = ios / "Podfile"

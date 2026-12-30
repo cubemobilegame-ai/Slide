@@ -36,7 +36,7 @@ class GraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const MaterialApp(
-      title: 'Prawie!',
+      title: 'Slide & Fluff',
       debugShowCheckedModeBanner: false,
       home: GameScreen(),
     );

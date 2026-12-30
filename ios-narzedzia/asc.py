@@ -3,7 +3,7 @@
 import os, sys, json, time, base64, hashlib, subprocess, urllib.request, urllib.error, pathlib
 
 ISS, KID, P8 = os.environ["ASC_ISSUER_ID"], os.environ["ASC_KEY_ID"], sys.argv[1]
-BID, NAME = "com.cubemobilegames.slide", "Prawie!"
+BID, NAME = "com.cubemobilegames.slide", "Slide and Fluff"
 b64 = lambda b: base64.urlsafe_b64encode(b).rstrip(b"=")
 
 def der_to_raw(sig):

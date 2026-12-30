@@ -4,9 +4,11 @@ const KEY='prawie2',SV={lv:0,st:[],co:60,li:5,lt:0,pend:0,mu:1,fx:1,vi:1,lang:0,
 try{const q=JSON.parse(localStorage.getItem(KEY));if(q)Object.assign(SV,q)}catch(e){}
 const APP=!!window.AdBridge,toApp=o=>{try{window.AdBridge.postMessage(JSON.stringify(o))}catch(e){}};
 const save=()=>{const s=JSON.stringify(SV);try{localStorage.setItem(KEY,s)}catch(e){}if(APP)toApp({type:'save',k:KEY,v:s})};
-let PL;const setLang=()=>{PL=SV.lang?SV.lang==1:(navigator.language||'en').toLowerCase().startsWith('pl');document.documentElement.lang=PL?'pl':'en'};setLang();
-const t=(p,e)=>PL?p:e,nm=o=>PL?o.pl:o.en;
-const fmt=v=>(v<10?v.toFixed(1):Math.round(v)+'').replace('.',PL?',':'.');
+/* languages: 0 = like the phone, then the list below. Polish and English live in the code, the rest in lang.js */
+const LG=[['','Auto'],['pl','Polski'],['en','English'],['es','Español'],['pt','Português'],['de','Deutsch'],['fr','Français'],['it','Italiano'],['ru','Русский'],['ja','日本語'],['ko','한국어'],['zh','中文']];
+let LNG='en',LM=null;const setLang=()=>{const u=(navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase().slice(0,2);LNG=(LG[SV.lang]||LG[0])[0]||(LG.some(l=>l[0]==u)?u:'en');LM=LT[LNG]?new Map(LK.map((k,i)=>[k,LT[LNG][i]])):null;document.documentElement.lang=LNG=='zh'?'zh-Hans':LNG=='pt'?'pt-BR':LNG};setLang();
+const t=(p,e)=>{if(LNG=='pl')return p;if(!LM||!e)return e;const n=[],k=e.trim().replace(/\d+(?:[.,]\d+)?/g,q=>{n.push(q);return'#'}),v=LM.get(k);if(v==null)return e;let i=0;return v.replace(/#/g,()=>n[i++])+(e.endsWith(' ')?' ':'')},nm=o=>t(o.pl,o.en);
+const fmt=v=>(v<10?v.toFixed(1):Math.round(v)+'').replace('.','en ja ko zh'.includes(LNG)?'.':',');
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const plu=(n,a,b,c)=>n==1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c;
 /* ================= lives: five, one back every 20 minutes, also while the game is closed */

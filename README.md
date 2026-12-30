@@ -1,4 +1,4 @@
-# Prawie! / Almost! (Cube Mobile Games)
+# Slide & Fluff (Cube Mobile Games)
 
 - Pakiet Android i iOS: `com.cubemobilegames.slide` (`config/aplikacja.json`)
 - Gra: `assets/web/index.html`, reklamy: `config/reklamy.json`, ikona: `assets/icon/`

@@ -1,4 +1,4 @@
-"""Dostosowuje wygenerowany folder android/ do gry Prawie!.
+"""Dostosowuje wygenerowany folder android/ do gry Slide & Fluff.
 
 Uruchamiany automatycznie przez GitHub Actions po `flutter create`.
 Ustawia: podpis aplikacji, minimalny Android, uprawnienie do internetu,
@@ -72,7 +72,7 @@ g = g.replace('signingConfig = ' + PODPIS,
               'signingConfig = ' + PODPIS + '\n            isMinifyEnabled = true\n            isShrinkResources = true\n'
               '            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")', 1)
 gradle.write_text(g, encoding="utf-8")
-(app / "proguard-rules.pro").write_text('''# Prawie! – reguły R8
+(app / "proguard-rules.pro").write_text('''# Slide & Fluff – reguły R8
 -keep class io.flutter.** { *; }
 -keep class io.flutter.plugins.** { *; }
 -keep class androidx.work.** { *; }
@@ -120,7 +120,7 @@ if not root_gradle.exists():
     fail("brak android/build.gradle.kts")
 root_gradle.write_text(root_gradle.read_text(encoding="utf-8") + '''
 
-// Prawie!: bez lintVital przy wersji release (błąd lint w webview_flutter_android)
+// Slide & Fluff: bez lintVital przy wersji release (błąd lint w webview_flutter_android)
 subprojects {
     tasks.configureEach {
         if (name.startsWith("lintVital")) enabled = false
@@ -159,7 +159,7 @@ manifest.write_text(m, encoding="utf-8")
 for folder, nazwa in (("values", _apl["nazwa_en"]), ("values-pl", NAZWA)):
     d = app / "src" / "main" / "res" / folder
     d.mkdir(parents=True, exist_ok=True)
-    (d / "nazwa.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="nazwa">' + nazwa + '</string></resources>\n', encoding="utf-8")
+    (d / "nazwa.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="nazwa">' + nazwa.replace("&", "&amp;") + '</string></resources>\n', encoding="utf-8")
 
 # ---------- czarne tło przy uruchamianiu (potem intro CUBE MOBILE GAMES) ----------
 splash = '''<?xml version="1.0" encoding="utf-8"?>
