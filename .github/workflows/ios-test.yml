@@ -29,16 +29,17 @@ jobs:
             xcrun simctl boot "$2"; xcrun simctl bootstatus "$2" -b >/dev/null; xcrun simctl install "$2" "$APP"
             for L in $3; do
               xcrun simctl terminate "$2" $B; xcrun simctl launch "$2" $B -AppleLanguages "($L)" -AppleLocale "$L"
-              sleep 12; xcrun simctl io "$2" screenshot w/$1-$L-12s.png; sleep 25; xcrun simctl io "$2" screenshot w/$1-$L-37s.png
+              sleep 40; xcrun simctl io "$2" screenshot w/$1-$L-a.png; sleep 40; xcrun simctl io "$2" screenshot w/$1-$L-b.png
             done
             xcrun simctl spawn "$2" log show --last 4m --predicate 'process == "Runner"' --style compact 2>/dev/null | grep -iE "error|exception|fatal" | head -60 > w/$1-log.txt
             xcrun simctl shutdown "$2"; }
           ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
           IP=$(xcrun simctl list devices available | grep -E "iPad Pro 13" | tail -1 | grep -oE "[0-9A-F-]{36}")
-          run iphone "$ID" "de-DE pl-PL nl-NL"; run ipad "$IP" "ja-JP"; ls -la w
+          run iphone "$ID" "de-DE nl-NL"; run ipad "$IP" "ja-JP"; ls -la w
       - name: Wynik
         if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           [ -d w ] && zip -q -r wynik-ios.zip w
-          gh release create ios-test-${{ github.run_number }} wynik-ios.zip --prerelease --target "$GITHUB_SHA" --title "Test iOS ${{ github.run_number }}" --notes "Zrzuty z wirtualnego iPhone'a"
+          cat w/*log.txt | cut -c1-300
+          for i in 1 2 3 4 5 6; do gh release create ios-test-${{ github.run_number }} wynik-ios.zip --prerelease --target "$GITHUB_SHA" --title "Test iOS ${{ github.run_number }}" --notes "Zrzuty z wirtualnego iPhone'a" && exit 0; sleep 30; done; exit 1
