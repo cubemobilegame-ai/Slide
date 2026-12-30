@@ -1,0 +1,31 @@
+{
+  "_info": "Prawie! / Almost!: AdMob, konto pub-1846906730699281. powrot = reklama po zminimalizowaniu i ponownym otwarciu gry.",
+  "android": {
+    "admob_app_id": "ca-app-pub-1846906730699281~4703723101",
+    "baner": "ca-app-pub-1846906730699281/4298942158",
+    "pelnoekranowa": "ca-app-pub-1846906730699281/9900209466",
+    "nagroda": "ca-app-pub-1846906730699281/5769392762",
+    "powrot": "ca-app-pub-1846906730699281/5825233084"
+  },
+  "ios": {
+    "admob_app_id": "ca-app-pub-1846906730699281~7663472090",
+    "baner": "ca-app-pub-1846906730699281/5636074551",
+    "pelnoekranowa": "ca-app-pub-1846906730699281/4322992888",
+    "nagroda": "ca-app-pub-1846906730699281/8012412727",
+    "powrot": "ca-app-pub-1846906730699281/1696829546"
+  },
+  "test_android": {
+    "admob_app_id": "ca-app-pub-3940256099942544~3347511713",
+    "baner": "ca-app-pub-3940256099942544/9214589741",
+    "pelnoekranowa": "ca-app-pub-3940256099942544/1033173712",
+    "nagroda": "ca-app-pub-3940256099942544/5224354917",
+    "powrot": "ca-app-pub-3940256099942544/9257395921"
+  },
+  "test_ios": {
+    "admob_app_id": "ca-app-pub-3940256099942544~1458002511",
+    "baner": "ca-app-pub-3940256099942544/2435281174",
+    "pelnoekranowa": "ca-app-pub-3940256099942544/4411468910",
+    "nagroda": "ca-app-pub-3940256099942544/1712485313",
+    "powrot": "ca-app-pub-3940256099942544/5575463023"
+  }
+}
