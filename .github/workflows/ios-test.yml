@@ -1,0 +1,44 @@
+name: iOS – test na wirtualnym iPhonie
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - name: Budowa na symulator
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"
+          flutter create --platforms=ios --org com.cubemobilegames --project-name slide .
+          sed -i '' -e 's/^  ios: false/  ios: true/' -e 's/^  android: true/  android: false/' pubspec.yaml
+          python3 tool/patch_ios.py
+          gem list -i xcodeproj >/dev/null 2>&1 || sudo gem install xcodeproj --no-document
+          ruby tool/add_lproj.rb ios/Runner.xcodeproj
+          flutter pub get; dart run flutter_launcher_icons
+          flutter build ios --simulator --debug
+      - name: Zrzuty
+        run: |
+          set +e; mkdir w; xcrun simctl list devices available | grep -E "iPhone|iPad" | head -20 | tee w/lista.txt
+          APP=build/ios/iphonesimulator/Runner.app; B=com.cubemobilegames.slide
+          run() { # nazwa urzadzenia, id
+            xcrun simctl boot "$2"; xcrun simctl bootstatus "$2" -b >/dev/null; xcrun simctl install "$2" "$APP"
+            for L in $3; do
+              xcrun simctl terminate "$2" $B; xcrun simctl launch "$2" $B -AppleLanguages "($L)" -AppleLocale "$L"
+              sleep 12; xcrun simctl io "$2" screenshot w/$1-$L-12s.png; sleep 25; xcrun simctl io "$2" screenshot w/$1-$L-37s.png
+            done
+            xcrun simctl spawn "$2" log show --last 4m --predicate 'process == "Runner"' --style compact 2>/dev/null | grep -iE "error|exception|fatal" | head -60 > w/$1-log.txt
+            xcrun simctl shutdown "$2"; }
+          ID=$(xcrun simctl list devices available | grep -E "iPhone 1[67] Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          IP=$(xcrun simctl list devices available | grep -E "iPad Pro 13" | tail -1 | grep -oE "[0-9A-F-]{36}")
+          run iphone "$ID" "de-DE pl-PL nl-NL"; run ipad "$IP" "ja-JP"; ls -la w
+      - name: Wynik
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -d w ] && zip -q -r wynik-ios.zip w
+          gh release create ios-test-${{ github.run_number }} wynik-ios.zip --prerelease --target "$GITHUB_SHA" --title "Test iOS ${{ github.run_number }}" --notes "Zrzuty z wirtualnego iPhone'a"
