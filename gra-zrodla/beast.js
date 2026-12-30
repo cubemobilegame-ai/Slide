@@ -37,13 +37,14 @@ void main(){
  vec2 p=vec2(240.+vU.x*530.,140.+(1.-vU.y)*460.),m=uQ<0.?vec2(1008.-p.x,p.y):p,s=vec2((55.+.085*(m.x-475.))*smoothstep(255.,40.,abs(m.x-475.))*smoothstep(260.,120.,abs(m.y-395.)),0.);float k=smoothstep(.4,.6,abs(uQ)),q=abs(uQ),sd=uQ<0.?-1.:1.;vec4 t=vec4(0.);
  if(k<1.)t+=(1.-k)*face(map,p+vec2(s.x*q*sd,0.),vec2(415.,399.),vec2(591.,385.),vec2(506.,424.),1.);
  if(k>0.)t+=k*face(map3,m-s*(1.-q),vec2(367.,397.),vec2(528.,388.),vec2(437.,425.),.78);
+ {vec2 e=min(vU,1.-vU);t*=smoothstep(.002,.012,min(e.x,e.y));}
  if(t.a<.01)discard;vec3 c=t.rgb/t.a;
 #ifdef SHELL
  /* only fur back here: no ears, no face, softer and darker towards the back */
  t.a*=smoothstep(1.03,.90,length((p-vec2(505.,392.))/vec2(262.,mix(212.,196.,uSh))));vec3 fu=vec3(.80,.75,.70);c=mix(c,fu*(.75+.5*(dot(c,vec3(.33))-.55)),.55*smoothstep(235.,120.,length(p-vec2(505.,400.)))+.12);c*=mix(1.02,.80,uSh);
 #endif
 #else
- vec4 t=texture2D(map,vU);vec3 c=t.rgb;if(t.a<.01)discard;
+ vec4 t=texture2D(map,vU);vec3 c=t.rgb;{vec2 e=min(vU,1.-vU);t.a*=smoothstep(.002,.012,min(e.x,e.y));}if(t.a<.01)discard;
 #endif
  vec3 n=normalize(vN);
 #ifdef TORSO

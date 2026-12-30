@@ -25,7 +25,7 @@ function show(big,msg,mm,low){$('num').innerHTML=mm?`${big}<small>mm</small>`:bi
 function push(s,ang,k){const v=k==null?speed(s,ang):speedK(s,k),b=S.act;b.vz=-v.v;b.vx=v.vx;b.on=true;b.z=S.z;S.m='slide';S.t=0;S.mood='hunt';S.acc=0;hint('');$('hand').classList.remove('on');snd.push(v.v)}
 function fly(b,ax){b.f={ax,a:0,w:.6+hypot(b.vx,b.vz)*.12,y:0,vy:0,vx:b.vx,vz:b.vz,s:ax=='x'?Math.sign(b.x):-1};b.on=false}
 function onEv(e,b,v,o){if(e=='boost')snd.boost();else if(e=='port'){snd.port();S.shake=.08}else if(e=='fall'){fly(b,b.ax);if(b.ax=='h')snd.plop();if(b==S.act&&S.L.goal=='S'){S.m='fall';S.t=0;S.fall=b.f}}else if(e=='knock'){snd.clink(IT[b.k].s,v*.3);snd.clink(IT[o.k].s,v*.3);S.shake=max(S.shake||0,min(.12,v*.02))}else if(e=='hit'){o.sp?snd.spring():snd.clink(['cer','hard','met','hard','hard','met','met'][o.k],v*.3);snd.clink(IT[b.k].s,v*.25);if(o.g)o.g.hop=min(1,v*.2)}else if(e=='cush')snd.clink('soft',v*.6)}
-function miss(big,msg,mood,late=0){S.tries--;S.fails=(S.fails||0)+1;S.combo=0;S.m='lost';S.t=0;S.mood=mood;show(big,msg);snd.grumble(late);if(S.act&&!S.act.f)S.act.bye=1;hud()}
+function miss(big,msg,mood,late=0){S.tries--;S.fails=(S.fails||0)+1;S.combo=0;S.m='lost';S.t=0;S.mood=mood;show(big,msg);snd.voice(S.swd?'joy':mood=='look'?'irr':mood=='look2'?'near':'dis',late);if(S.act&&!S.act.f)S.act.bye=1;hud()}
 function crash(b){b.f.done=1;const s=IT[b.k].s,hole=b.ax=='h',G_=S.L.goal;if(!hole){burst(b.x,b.q.parts,max(-.75,min(b.z,9)));snd.crash(s);S.shake=.45;buzz(60)}b.gone=1;b.q.g.visible=false;if(G_!='S'){if(b.tgt&&G_=='K'){S.down=(S.down||0)+1;const o=S.all.find(o=>!o.ok);if(o)o.ok=true;hud()}return}
  if(b==S.act){const sw=S.swd;miss(sw?t('Pac!','Swat!'):t('Ups!','Oops!'),sw?t('Pac! Futrzak był szybszy','Swat! The furball was faster'):hole?t('Prosto do dziury','Straight into the hole'):t(...pick(FALL)),'look',.45)}
  else if(!b.lo){b.o.ok=false;if(S.m=='won'||S.m=='slide'||S.m=='stopped')S.extra=(S.extra||0)+1}}
@@ -34,7 +34,7 @@ function settle(){if(S.L.goal!='S'){settleG();return}const b=S.act,L=S.L;S.frz=1
  for(const q of S.B)if(q.set&&!q.lo&&!q.st&&q.moved&&!L.mv&&!inZone(zoneAt(L,0,q.o.i),q,L)){q.o.ok=false;q.bye=1;S.extra=(S.extra||0)+1}
  if(!inZone(Z,b,L)){const e=L.zone.t,far=e=='edge'?0:b.z<Z.z-(Z.h||Z.r);miss(far?t('Prawie!','Almost!'):e=='edge'||b.z>Z.z?t('Słabo','Weak'):t('Obok','Missed'),far?t(...OVER[0]):b.z>Z.z&&abs(b.x-(Z.x||b.x))<1.2?t(...pick(BORED)):t(...OVER[1]),far?'look2':'yawn');knocked();return}
  const mm=score(Z,b,L),r=rate(Z,mm);b.set=1;b.o.ok=true;b.wob=Z.t=='edge'&&b.z<b.r?1:0;S.mm=mm;S.combo=(S.combo||0)+1;const g=r[3];S.gain+=g;SV.co+=g;
- show(fmt(mm),t(r[1],r[2]),1,1);S.mood=mm<(Z.t=='edge'?20:8)?'wow':'ok';S.m='won';S.t=0;snd.good(mm);buzz(mm<20?[15,40,15]:12);coins(g);
+ show(fmt(mm),t(r[1],r[2]),1,1);S.mood=mm<(Z.t=='edge'?20:8)?'wow':'ok';S.m='won';S.t=0;snd.good(mm);if(S.mood=='wow')snd.voice('joy',.30);buzz(mm<20?[15,40,15]:12);coins(g);
  if(S.mode=='run'){S.cnt++;if(Z.t=='edge'&&(S.rmm==null||mm<S.rmm))S.rmm=mm}
  if(S.mode=='day'&&(S.dmm==null||mm<S.dmm))S.dmm=mm;
  save();knocked();hud()}
@@ -44,7 +44,7 @@ function settleG(){const L=S.L,b=S.act,Z=zoneAt(L,S.zt,0);S.frz=1;b.on=false;if(
  else{const q=S.tgt,al=q&&!q.f&&!q.gone;ok=al&&inZone(Z,q,L);if(ok){mm=score(Z,q,L);const r=rate(Z,mm);g=r[3]+6;big=fmt(mm);msg=t(r[1],r[2]);S.all[0].ok=true;S.mm=mm}else if(al)q.bye=1}
  if(!ok&&L.goal=='K'){const q=S.B.find(q=>q.tgt&&!q.st&&!q.nud&&q.def.z-ez(L,q.def.x)-(q.z-ez(L,q.x))>.35);if(q){q.nud=1;show(t('Blisko!','Close!'),t('Puszka drgnęła. Dobij ją, to nie była pomyłka','The can moved. Finish it, that was no mistake'));S.mood='wow';S.m='lost';S.t=0;snd.clink('met',.6);return}}
  if(!ok){miss(t('Pudło','Missed'),L.goal=='K'?t('Puszka ani drgnęła? Uderz mocniej','Not a single can. Hit harder'):t('Rzecz nie stanęła w celu','It did not stop in the target'),'yawn');return}
- S.combo=(S.combo||0)+1;S.gain+=g;SV.co+=g;show(big,msg,mm?1:0,1);S.mood='wow';S.m='won';S.t=0;snd.good(mm||20);buzz([15,40,15]);coins(g);if(S.mode=='run'){S.cnt++}save();hud()}
+ S.combo=(S.combo||0)+1;S.gain+=g;SV.co+=g;show(big,msg,mm?1:0,1);S.mood='wow';S.m='won';S.t=0;snd.good(mm||20);snd.voice('joy',.30);buzz([15,40,15]);coins(g);if(S.mode=='run'){S.cnt++}save();hud()}
 function knocked(){if(S.extra){S.tries=max(0,S.tries-S.extra);S.extra=0;$('msg').textContent=t('Strąciłeś coś ze stołu!','You knocked something off!');S.m='lost';S.mood='look2';hud()}}
 /* after the short pause: next thing, next level or the end */
 function go_on(){const M=S.mode;
