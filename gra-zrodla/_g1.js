@@ -1,7 +1,8 @@
 'use strict';
 /* ================= save */
-const KEY='prawie2',SV={lv:0,st:[],co:60,li:5,lt:0,pend:0,mu:1,fx:1,vi:1,lang:0,tips:{},hats:[],hat:'',best:{n:0,mm:null},day:null,gift:{d:'',n:0},fin:0,rated:0,all:0,no:0,noq:0};
+const KEY='prawie2',SV={lv:0,st:[],co:60,li:5,lt:0,pend:0,mu:1,fx:1,vi:1,lang:0,tips:{},hats:[],hat:'',best:{n:0,mm:null},day:null,gift:{d:'',n:0},fin:0,rated:0,all:0,no:0,noq:0,ch:0,g2:0};
 try{const q=JSON.parse(localStorage.getItem(KEY));if(q)Object.assign(SV,q)}catch(e){}
+useBeast(SV.g2?SV.ch:0);const pic=p=>typeof ASSET=='undefined'?p:ASSET[p];
 const APP=!!window.AdBridge,toApp=o=>{try{window.AdBridge.postMessage(JSON.stringify(o))}catch(e){}};
 const save=()=>{const s=JSON.stringify(SV);try{localStorage.setItem(KEY,s)}catch(e){}if(APP){toApp({type:'save',k:KEY,v:s});lifeNote()}};
 /* languages: 0 = like the phone, then the list below. Polish and English live in the code, the rest in lang.js */
