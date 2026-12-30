@@ -34,7 +34,7 @@ function settle(){if(S.L.goal!='S'){settleG();return}const b=S.act,L=S.L;S.frz=1
  for(const q of S.B)if(q.set&&!q.lo&&!q.st&&q.moved&&!L.mv&&!inZone(zoneAt(L,0,q.o.i),q,L)){q.o.ok=false;q.bye=1;S.extra=(S.extra||0)+1}
  if(!inZone(Z,b,L)){const e=L.zone.t,far=e=='edge'?0:b.z<Z.z-(Z.h||Z.r);miss(far?t('Prawie!','Almost!'):e=='edge'||b.z>Z.z?t('Słabo','Weak'):t('Obok','Missed'),far?t(...OVER[0]):b.z>Z.z&&abs(b.x-(Z.x||b.x))<1.2?t(...pick(BORED)):t(...OVER[1]),far?'look2':'yawn');knocked();return}
  const mm=score(Z,b,L),r=rate(Z,mm);b.set=1;b.o.ok=true;b.wob=Z.t=='edge'&&b.z<b.r?1:0;S.mm=mm;S.combo=(S.combo||0)+1;const g=r[3];S.gain+=g;SV.co+=g;
- show(fmt(mm),t(r[1],r[2]),1,1);S.mood=mm<(Z.t=='edge'?20:8)?'wow':'ok';S.m='won';S.t=0;snd.good(mm);if(S.mood=='wow')snd.voice('joy',.30);buzz(mm<20?[15,40,15]:12);coins(g);
+ show(fmt(mm),t(r[1],r[2]),1,1);S.mood=mm<(Z.t=='edge'?20:8)?'wow':'ok';S.m='won';S.t=0;snd.good(mm);snd.voice('joy',.30);buzz(mm<20?[15,40,15]:12);coins(g);
  if(S.mode=='run'){S.cnt++;if(Z.t=='edge'&&(S.rmm==null||mm<S.rmm))S.rmm=mm}
  if(S.mode=='day'&&(S.dmm==null||mm<S.dmm))S.dmm=mm;
  save();knocked();hud()}
