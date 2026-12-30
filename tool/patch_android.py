@@ -71,6 +71,15 @@ if n != 1:
 g = g.replace('signingConfig = ' + PODPIS,
               'signingConfig = ' + PODPIS + '\n            isMinifyEnabled = true\n            isShrinkResources = true\n'
               '            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")', 1)
+# powiadomienie „Życia odnowione” (flutter_local_notifications) wymaga desugaringu
+g, n = re.subn(r"(compileOptions\s*\{)", r"\1\n        isCoreLibraryDesugaringEnabled = true", g, count=1)
+if n != 1:
+    fail("blok compileOptions")
+g += '''
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+}
+'''
 gradle.write_text(g, encoding="utf-8")
 (app / "proguard-rules.pro").write_text('''# Slide & Fluff – reguły R8
 -keep class io.flutter.** { *; }
@@ -140,7 +149,7 @@ if "~" not in app_id:
 manifest = app / "src" / "main" / "AndroidManifest.xml"
 m = manifest.read_text(encoding="utf-8")
 m, n = re.subn(r"(<manifest[^>]*>)",
-               r'\1\n    <uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>', m, count=1)
+               r'\1\n    <uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>', m, count=1)
 if n != 1:
     fail("znacznik <manifest>")
 m, n = re.subn(r'android:label="[^"]*"', 'android:label="@string/nazwa"', m, count=1)
@@ -148,12 +157,33 @@ if n != 1:
     fail("nazwa aplikacji (android:label)")
 m = replace_once(
     m, "</application>",
+    '        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>\n'
+    '        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">\n'
+    '            <intent-filter>\n'
+    '                <action android:name="android.intent.action.BOOT_COMPLETED"/>\n'
+    '                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>\n'
+    '                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>\n'
+    '            </intent-filter>\n'
+    '        </receiver>\n'
     '        <meta-data\n'
     '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
     '            android:value="' + app_id + '"/>\n'
     '    </application>',
     "znacznik </application>")
 manifest.write_text(m, encoding="utf-8")
+
+# mała biała ikona powiadomienia (serce) – chroniona przed odchudzaniem zasobów
+res = app / "src" / "main" / "res"
+(res / "drawable").mkdir(parents=True, exist_ok=True)
+(res / "drawable" / "ic_powiadomienie.xml").write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,20.5C5,15.7 2.5,12 2.5,8.3 2.5,5.3 4.8,3.2 7.4,3.2c1.9,0 3.6,1 4.6,2.8 1,-1.8 2.7,-2.8 4.6,-2.8 2.6,0 4.9,2.1 4.9,5.1 0,3.7 -2.5,7.4 -9.5,12.2z"/>
+</vector>
+''', encoding="utf-8")
+(res / "raw").mkdir(parents=True, exist_ok=True)
+(res / "raw" / "keep.xml").write_text('''<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@drawable/ic_powiadomienie"/>
+''', encoding="utf-8")
 
 # nazwa pod ikoną: po polsku i dla reszty świata
 for folder, nazwa in (("values", _apl["nazwa_en"]), ("values-pl", NAZWA)):

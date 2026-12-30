@@ -1,9 +1,9 @@
 'use strict';
 /* ================= save */
-const KEY='prawie2',SV={lv:0,st:[],co:60,li:5,lt:0,pend:0,mu:1,fx:1,vi:1,lang:0,tips:{},hats:[],hat:'',best:{n:0,mm:null},day:null,gift:{d:'',n:0},fin:0,rated:0,all:0};
+const KEY='prawie2',SV={lv:0,st:[],co:60,li:5,lt:0,pend:0,mu:1,fx:1,vi:1,lang:0,tips:{},hats:[],hat:'',best:{n:0,mm:null},day:null,gift:{d:'',n:0},fin:0,rated:0,all:0,no:0,noq:0};
 try{const q=JSON.parse(localStorage.getItem(KEY));if(q)Object.assign(SV,q)}catch(e){}
 const APP=!!window.AdBridge,toApp=o=>{try{window.AdBridge.postMessage(JSON.stringify(o))}catch(e){}};
-const save=()=>{const s=JSON.stringify(SV);try{localStorage.setItem(KEY,s)}catch(e){}if(APP)toApp({type:'save',k:KEY,v:s})};
+const save=()=>{const s=JSON.stringify(SV);try{localStorage.setItem(KEY,s)}catch(e){}if(APP){toApp({type:'save',k:KEY,v:s});lifeNote()}};
 /* languages: 0 = like the phone, then the list below. Polish and English live in the code, the rest in lang.js */
 const LG=[['','Auto'],['pl','Polski'],['en','English'],['es','Español'],['pt','Português'],['de','Deutsch'],['fr','Français'],['it','Italiano'],['ru','Русский'],['ja','日本語'],['ko','한국어'],['zh','中文']];
 let LNG='en',LM=null;const setLang=()=>{const u=(navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase().slice(0,2);LNG=(LG[SV.lang]||LG[0])[0]||(LG.some(l=>l[0]==u)?u:'en');LM=LT[LNG]?new Map(LK.map((k,i)=>[k,LT[LNG][i]])):null;document.documentElement.lang=LNG=='zh'?'zh-Hans':LNG=='pt'?'pt-BR':LNG};setLang();
@@ -16,13 +16,18 @@ const MAXL=5,REGEN=20*60e3,FREE_LV=5,ADL=3;
 function lifeTick(){const n=Date.now();if(SV.li>=MAXL){SV.lt=0;return}if(!SV.lt||SV.lt>n)SV.lt=n;const k=floor((n-SV.lt)/REGEN);if(k>0){SV.li=min(MAXL,SV.li+k);SV.lt=SV.li>=MAXL?0:SV.lt+k*REGEN;save()}}
 const lifeLeft=()=>SV.li>=MAXL?0:max(0,REGEN-(Date.now()-SV.lt)),mmss=ms=>{const s=Math.ceil(ms/1000);return floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function lifeLose(){lifeTick();if(SV.li>=MAXL)SV.lt=Date.now();SV.li=max(0,SV.li-1);SV.pend=0;save()}
+/* one notification when the full set is back. The app keeps the time and sends it only if the game is closed; never at night */
+let lnK='';function lifeNote(){let at=0;if(SV.no&&SV.li<MAXL&&SV.lt){at=SV.lt+REGEN*(MAXL-SV.li);const d=new Date(at),h=d.getHours();if(h>=22||h<9){if(h>=22)d.setDate(d.getDate()+1);d.setHours(9,0,0,0);at=+d}}
+ const o={type:'life',at,title:t('Życia odnowione!','Lives restored!'),body:t('Futrzak czeka przy stole. Wpadaj zagrać!','The furball is waiting at the table. Come and play!')},k=JSON.stringify(o);if(k==lnK)return;lnK=k;toApp(o)}
+/* the phone's own permission window comes only after the player said yes here */
+function noteOn(cb){if(APP){window.SlingApp.noteCb=ok=>{SV.no=ok?1:0;save();if(!ok)toast(t('Powiadomienia są wyłączone w ustawieniach telefonu','Notifications are off in the phone settings'));cb&&cb(ok)};toApp({type:'noteAsk'})}else{SV.no=1;save();cb&&cb(true)}}
 if(SV.pend)lifeLose();lifeTick();
 /* ================= ads. In the app these calls go to AdMob through AdBridge; here a labelled stand-in is shown */
 const Ads=(()=>{let id=0,wait={},last=0,cnt=0;
  const fake=(kind,cb)=>{const o=$('ad');o.className='on';let n=kind=='rewarded'?4:3;$('adk').textContent=kind=='rewarded'?t('Reklama z nagrodą','Rewarded ad'):t('Reklama pełnoekranowa','Full-screen ad');$('adp').textContent=t('Tu w aplikacji pojawi się prawdziwa reklama z AdMob.','The real AdMob ad appears here in the app.');const b=$('adx');b.disabled=true;const tk=()=>{if(n<=0){b.disabled=false;b.textContent=kind=='rewarded'?t('Odbierz nagrodę','Collect reward'):t('Zamknij','Close');return}b.textContent=n--;setTimeout(tk,T_AD)};tk();b.onclick=()=>{o.className='';cb(true)}};
  const run=(type,cb)=>{last=Date.now();snd.pause(1);const fin=ok=>{snd.pause(0);last=Date.now();cb(ok)};if(APP){wait[++id]=r=>{if(r==='brak'&&type=='rewarded')toast(t('Reklama jeszcze się ładuje. Spróbuj za chwilę','The ad is still loading. Try again in a moment'));fin(r===true)};toApp({type,id})}else fake(type,fin)};
  const css=(k,v)=>document.documentElement.style.setProperty(k,(+v||0)+'px');
- window.SlingApp={result(i,r){const f=wait[i];delete wait[i];f&&f(r)},setInsets(a,b){css('--st',a);css('--sb',b);size()},setBannerHeight(h){css('--ban',h);size()},
+ window.SlingApp={noteCb:null,note(ok){const f=this.noteCb;this.noteCb=null;f&&f(!!ok)},result(i,r){const f=wait[i];delete wait[i];f&&f(r)},setInsets(a,b){css('--st',a);css('--sb',b);size()},setBannerHeight(h){css('--ban',h);size()},
   /* saves kept by the app itself: used only when the web storage is empty */
   restore(m){let own=null;try{own=localStorage.getItem(KEY)}catch(e){}if(own||!m[KEY])return;try{Object.assign(SV,JSON.parse(m[KEY]));save();setLang();snd.set(SV.fx,SV.mu);menu()}catch(e){}},
   back(){if($('ad').className=='on')return;if($('sheet').classList.contains('on')){$('shx').click();return}if(S.m=='menu'){if($('pan').classList.contains('on'))closeAll();else toApp({type:'exit'});return}if(S.paused){$('rs')&&$('rs').click();return}if(S.m!='end')pause()}};

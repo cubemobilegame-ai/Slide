@@ -4,10 +4,13 @@ import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:timezone/data/latest_all.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:webview_flutter_wkwebview/webview_flutter_wkwebview.dart';
@@ -40,6 +43,83 @@ class GraApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: GameScreen(),
     );
+  }
+}
+
+/// Jedno powiadomienie „Życia odnowione”. Czas i treść podaje gra; planujemy je dopiero,
+/// gdy gracz wychodzi z gry, a po powrocie kasujemy – w trakcie grania nigdy nie wyskoczy.
+class LifeNote {
+  final _p = FlutterLocalNotificationsPlugin();
+  static const _id = 1;
+  bool _ready = false;
+  int _at = 0;
+  String _title = '', _body = '';
+
+  Future<void> _init() async {
+    if (_ready) return;
+    tzdata.initializeTimeZones();
+    await _p.initialize(const InitializationSettings(
+      android: AndroidInitializationSettings('ic_powiadomienie'),
+      iOS: DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      ),
+    ));
+    _ready = true;
+  }
+
+  void set(Map<String, dynamic> m) {
+    _at = (m['at'] as num?)?.toInt() ?? 0;
+    _title = '${m['title'] ?? ''}';
+    _body = '${m['body'] ?? ''}';
+  }
+
+  /// Systemowe pytanie o zgodę – tylko gdy gracz sam włączył powiadomienia w grze.
+  Future<bool> ask() async {
+    try {
+      await _init();
+      if (Platform.isIOS) {
+        return await _p
+                .resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>()
+                ?.requestPermissions(alert: true, sound: true) ??
+            false;
+      }
+      return await _p
+              .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+              ?.requestNotificationsPermission() ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> schedule() async {
+    final when = DateTime.fromMillisecondsSinceEpoch(_at, isUtc: true);
+    if (_at == 0 || when.isBefore(DateTime.now().toUtc().add(const Duration(seconds: 20)))) return;
+    try {
+      await _init();
+      await _p.zonedSchedule(
+        _id,
+        _title,
+        _body,
+        tz.TZDateTime.from(when, tz.UTC),
+        NotificationDetails(
+          android: AndroidNotificationDetails('zycia', _title,
+              importance: Importance.defaultImportance, color: const Color(0xFFD9531E)),
+          iOS: const DarwinNotificationDetails(),
+        ),
+        // bez „dokładnych alarmów” – kilka minut różnicy nie szkodzi, a nie trzeba dodatkowej zgody
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    } catch (_) {}
+  }
+
+  Future<void> cancel() async {
+    try {
+      await _init();
+      await _p.cancel(_id);
+    } catch (_) {}
   }
 }
 
@@ -248,6 +328,7 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   final Ads _ads = Ads();
+  final LifeNote _life = LifeNote();
   late final WebViewController _web;
   BannerAd? _banner;
   bool _bannerLoaded = false;
@@ -274,6 +355,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _life.cancel();
 
     // iPhone: intro (wideo) gra samo, w miejscu, bez pełnego ekranu odtwarzacza
     final PlatformWebViewControllerCreationParams params = WebViewPlatform.instance is WebKitWebViewPlatform
@@ -383,6 +465,12 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
           if (ok) InAppReview.instance.requestReview();
         }).catchError((_) {});
         break;
+      case 'life':
+        _life.set(msg);
+        break;
+      case 'noteAsk':
+        _life.ask().then((ok) => _js('window.SlingApp && SlingApp.note($ok);'));
+        break;
       case 'share':
         // systemowe okno udostępniania (na iPadzie wymaga miejsca, z którego wyrasta)
         final box = context.findRenderObject() as RenderBox?;
@@ -410,8 +498,10 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
       if (!_ads.showing) _left = DateTime.now();
+      _life.schedule();
       _js('window.appPause && window.appPause()');
     } else if (state == AppLifecycleState.resumed) {
+      _life.cancel();
       final left = _left;
       _left = null;
       void go() => _js('window.appResume && window.appResume()');
