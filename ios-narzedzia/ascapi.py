@@ -29,5 +29,5 @@ def api(method, path, body=None):
         with urllib.request.urlopen(r, timeout=120) as f:
             t = f.read(); return json.loads(t) if t else {}
     except urllib.error.HTTPError as e:
-        return {"_err": e.code, "_body": e.read().decode()[:700]}
+        return {"_err": e.code, "_body": e.read().decode()[:4000]}
 

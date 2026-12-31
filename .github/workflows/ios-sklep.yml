@@ -22,4 +22,4 @@ jobs:
       - run: |
           for v in ASC_ISSUER_ID ASC_KEY_ID ASC_KEY_P8; do [ -z "${!v}" ] && { echo "::error::Brak sekretu $v"; exit 1; }; done
           export ASC_KEY_FILE=$RUNNER_TEMP/k.p8; printf '%s\n' "$ASC_KEY_P8" > "$ASC_KEY_FILE"
-          case "$SKRYPT" in sprawdz|wyslij|dopnij|wiek|recenzja|manifest) python3 -u "ios-narzedzia/$SKRYPT.py";; *) echo zly; exit 1;; esac
+          case "$SKRYPT" in sprawdz|wyslij|dopnij|wiek|recenzja|manifest|recenzja_wyslij) python3 -u "ios-narzedzia/$SKRYPT.py";; *) echo zly; exit 1;; esac
